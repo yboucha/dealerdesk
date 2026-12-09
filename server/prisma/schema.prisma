@@ -1,0 +1,183 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  MANAGER
+  SALES
+}
+
+enum CarStatus {
+  AVAILABLE
+  RESERVED
+  SOLD
+}
+
+enum FuelType {
+  GASOLINE
+  DIESEL
+  HYBRID
+  ELECTRIC
+}
+
+enum Transmission {
+  MANUAL
+  AUTOMATIC
+}
+
+enum LeadSource {
+  WEBSITE
+  WALK_IN
+  REFERRAL
+  SOCIAL
+}
+
+enum LeadOutcome {
+  TEST_DRIVE
+  SOLD
+  FINANCING
+  FOLLOW_UP
+  LOST
+}
+
+enum PaymentMethod {
+  CASH
+  FINANCING
+  TRANSFER
+}
+
+enum SaleStatus {
+  PENDING
+  COMPLETED
+  CANCELLED
+}
+
+enum AppointmentType {
+  TEST_DRIVE
+  VISIT
+  DELIVERY
+}
+
+enum AppointmentStatus {
+  SCHEDULED
+  DONE
+  CANCELLED
+}
+
+model User {
+  id           String        @id @default(cuid())
+  name         String
+  email        String        @unique
+  passwordHash String
+  role         Role          @default(SALES)
+  avatarUrl    String?
+  createdAt    DateTime      @default(now())
+  sales        Sale[]
+  appointments Appointment[]
+}
+
+model Supplier {
+  id        String     @id @default(cuid())
+  name      String
+  phone     String?
+  email     String?
+  city      String?
+  purchases Purchase[]
+  cars      Car[]
+}
+
+model Car {
+  id            String        @id @default(cuid())
+  brand         String
+  model         String
+  year          Int
+  mileage       Int
+  color         String
+  fuelType      FuelType
+  transmission  Transmission
+  vin           String        @unique
+  purchasePrice Int
+  salePrice     Int
+  status        CarStatus     @default(AVAILABLE)
+  images        String[]      @default([])
+  supplierId    String?
+  supplier      Supplier?     @relation(fields: [supplierId], references: [id])
+  createdAt     DateTime      @default(now())
+  soldAt        DateTime?
+  sale          Sale?
+  appointments  Appointment[]
+  purchase      Purchase?
+
+  @@index([status])
+  @@index([brand])
+}
+
+model Customer {
+  id           String        @id @default(cuid())
+  fullName     String
+  phone        String
+  email        String?
+  city         String?
+  notes        String?
+  source       LeadSource    @default(WALK_IN)
+  createdAt    DateTime      @default(now())
+  sales        Sale[]
+  appointments Appointment[]
+  leads        Lead[]
+}
+
+model Sale {
+  id            String        @id @default(cuid())
+  carId         String        @unique
+  car           Car           @relation(fields: [carId], references: [id])
+  customerId    String
+  customer      Customer      @relation(fields: [customerId], references: [id])
+  employeeId    String
+  employee      User          @relation(fields: [employeeId], references: [id])
+  price         Int
+  paymentMethod PaymentMethod
+  status        SaleStatus    @default(COMPLETED)
+  date          DateTime      @default(now())
+
+  @@index([date])
+}
+
+model Appointment {
+  id         String            @id @default(cuid())
+  customerId String
+  customer   Customer          @relation(fields: [customerId], references: [id])
+  carId      String
+  car        Car               @relation(fields: [carId], references: [id])
+  employeeId String
+  employee   User              @relation(fields: [employeeId], references: [id])
+  type       AppointmentType
+  date       DateTime
+  status     AppointmentStatus @default(SCHEDULED)
+
+  @@index([date])
+}
+
+model Purchase {
+  id         String   @id @default(cuid())
+  supplierId String
+  supplier   Supplier @relation(fields: [supplierId], references: [id])
+  carId      String   @unique
+  car        Car      @relation(fields: [carId], references: [id])
+  cost       Int
+  date       DateTime @default(now())
+}
+
+model Lead {
+  id         String      @id @default(cuid())
+  customerId String?
+  customer   Customer?   @relation(fields: [customerId], references: [id])
+  source     LeadSource
+  outcome    LeadOutcome
+  createdAt  DateTime    @default(now())
+}

@@ -1,0 +1,184 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* DealerDesk design tokens (light) */
+  --background: 97.5% 0.003 220; /* near #F6F7F7 */
+  --surface: 100% 0 0;
+  --surface-2: 98.6% 0.002 220;
+  --foreground: 21% 0.02 255; /* #111827-ish */
+  --foreground-muted: 45% 0.015 255;
+  --foreground-subtle: 55% 0.012 240;
+  --border: 91.5% 0.004 220;
+  --border-strong: 84% 0.006 220;
+  --primary: 45.5% 0.07 195; /* deep teal */
+  --primary-hover: 52% 0.08 195;
+  --primary-soft: 92% 0.025 195;
+  --primary-foreground: 99% 0 0;
+  --success: 62% 0.17 150;
+  --success-soft: 95% 0.04 150;
+  --warning: 74% 0.15 75;
+  --warning-soft: 96% 0.04 80;
+  --danger: 58% 0.2 25;
+  --danger-soft: 96% 0.03 25;
+  --ring: 45.5% 0.07 195;
+  --overlay: 20% 0.02 255;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-float: 0 8px 24px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --dur-1: 120ms;
+  --dur-2: 200ms;
+  --dur-3: 320ms;
+}
+
+.dark {
+  --background: 18% 0.01 250;
+  --surface: 22% 0.012 250;
+  --surface-2: 25% 0.012 250;
+  --foreground: 96% 0.005 240;
+  --foreground-muted: 78% 0.01 240;
+  --foreground-subtle: 68% 0.01 240;
+  --border: 30% 0.01 250;
+  --border-strong: 38% 0.012 250;
+  --primary: 62% 0.09 195;
+  --primary-hover: 68% 0.1 195;
+  --primary-soft: 28% 0.03 195;
+  --primary-foreground: 16% 0.01 250;
+  --success: 72% 0.15 150;
+  --success-soft: 28% 0.03 150;
+  --warning: 80% 0.13 75;
+  --warning-soft: 30% 0.03 80;
+  --danger: 70% 0.16 25;
+  --danger-soft: 30% 0.03 25;
+  --ring: 62% 0.09 195;
+  --overlay: 10% 0.01 250;
+  --shadow-card: 0 1px 2px rgba(0,0,0,0.25);
+  --shadow-float: 0 10px 30px rgba(0,0,0,0.35);
+}
+
+/* Backward-compat aliases used by existing classes */
+:root {
+  --bg: oklch(var(--background));
+  --card: oklch(var(--surface));
+  --line: oklch(var(--border));
+  --text: oklch(var(--foreground));
+  --body: oklch(var(--foreground-muted));
+  --muted: oklch(var(--foreground-subtle));
+  --brand: oklch(var(--primary));
+  --brand-tint: oklch(var(--primary-hover));
+  --brand-soft: oklch(72% 0.06 195);
+  --brand-pale: oklch(var(--primary-soft));
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html, body, #root { min-height: 100%; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: 'Inter Variable', Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+  background: oklch(var(--background));
+  color: oklch(var(--foreground-muted));
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+body, button, input, select, textarea { font: inherit; }
+button { color: inherit; background: none; }
+img, svg, video { display: block; }
+
+::selection {
+  background: oklch(var(--primary) / 0.18);
+  color: oklch(var(--foreground));
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: oklch(var(--foreground-subtle) / 0.25);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover { background: oklch(var(--foreground-subtle) / 0.45); background-clip: content-box; }
+
+/* Focus */
+:focus-visible {
+  outline: 2px solid oklch(var(--ring));
+  outline-offset: 2px;
+}
+input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: none;
+}
+
+/* Tabular numbers for data */
+.tabular-nums, [data-numeric], td, .num {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+@layer components {
+  .card {
+    @apply bg-surface border border-line rounded-[16px];
+    box-shadow: var(--shadow-card);
+  }
+  .card-pad { @apply p-5 md:p-6; }
+  .btn {
+    @apply inline-flex items-center gap-2 h-9 px-3 rounded-[10px] border border-line bg-surface text-sm font-medium text-foreground-muted;
+    @apply transition-all duration-150 ease-out;
+    @apply hover:bg-surface-2 hover:border-line-strong hover:text-foreground;
+    @apply active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none;
+  }
+  .btn-primary {
+    @apply inline-flex items-center gap-2 h-9 px-4 rounded-[10px] bg-primary text-primary-fg text-sm font-medium;
+    @apply transition-all duration-150 ease-out;
+    @apply hover:bg-primary-hover active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none;
+    box-shadow: 0 1px 2px oklch(var(--primary) / 0.2);
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center h-9 w-9 rounded-[10px] border border-line bg-surface text-foreground-subtle;
+    @apply transition-all duration-150 ease-out;
+    @apply hover:bg-surface-2 hover:text-foreground hover:border-line-strong active:scale-[0.98];
+    @apply disabled:opacity-50 disabled:pointer-events-none;
+  }
+  .input {
+    @apply h-10 w-full rounded-[10px] border border-line bg-surface px-3 text-sm text-foreground;
+    @apply placeholder:text-foreground-subtle/70;
+    @apply transition-all duration-150 ease-out;
+    @apply hover:border-line-strong;
+    @apply focus:border-primary focus:ring-4 focus:ring-primary/10;
+  }
+  .label { @apply block text-[13px] font-medium text-foreground-muted mb-1.5; }
+  .page-title { @apply text-[24px] md:text-[28px] font-semibold tracking-tight text-foreground; }
+  .section-title { @apply text-[16px] font-medium text-foreground; }
+  .muted { @apply text-[13px] text-foreground-subtle; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* View transition defaults */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 220ms;
+  animation-timing-function: var(--ease-out);
+}
